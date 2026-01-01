@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year 2026 🎉</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: black;
+    font-family: Arial, sans-serif;
+}
+
+/* Credit */
+.credit {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    font-size: 14px;
+    color: #fff;
+    background: rgba(0,0,0,0.6);
+    padding: 6px 12px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px cyan;
+    z-index: 10;
+}
+
+/* Center box */
+.box {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.6);
+    padding: 35px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 0 40px cyan;
+    z-index: 5;
+    color: white;
+}
+
+input {
+    padding: 12px;
+    font-size: 18px;
+    border-radius: 10px;
+    border: none;
+    text-align: center;
+}
+
+button {
+    margin-top: 15px;
+    padding: 12px 30px;
+    font-size: 18px;
+    border-radius: 25px;
+    border: none;
+    background: gold;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+h1 {
+    margin-top: 25px;
+    font-size: 36px;
+    animation: bounce 1.5s infinite;
+    text-shadow: 0 0 10px red, 0 0 20px yellow, 0 0 30px cyan;
+}
+
+.colorful {
+    animation: colors 2s infinite;
+}
+
+@keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+}
+
+@keyframes colors {
+    0% { color: red; }
+    25% { color: yellow; }
+    50% { color: lime; }
+    75% { color: cyan; }
+    100% { color: magenta; }
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="credit">HTML code created by Atrim</div>
+
+<canvas id="canvas"></canvas>
+
+<div class="box">
+    <h2>Enter Your Name</h2>
+    <input id="name" placeholder="Your name">
+    <br>
+    <button onclick="celebrate()">Celebrate 🎊</button>
+    <h1 id="msg" class="colorful"></h1>
+</div>
+
+<audio id="sound">
+    <source src="newyear.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* Canvas setup */
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+/* Stars */
+let stars = Array.from({length:100}, () => ({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    r: Math.random()*2
+}));
+
+/* Fireworks */
+let fireworks = [];
+
+function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // Stars
+    ctx.fillStyle = "white";
+    stars.forEach(s => {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+        ctx.fill();
+        s.y += 0.3;
+        if (s.y > canvas.height) s.y = 0;
+    });
+
+    // Fireworks
+    fireworks.forEach((f,i) => {
+        ctx.fillStyle = f.color;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 3, 0, Math.PI*2);
+        ctx.fill();
+        f.x += f.dx;
+        f.y += f.dy;
+        f.life--;
+        if (f.life <= 0) fireworks.splice(i,1);
+    });
+
+    requestAnimationFrame(draw);
+}
+draw();
+
+function boom() {
+    for (let i=0;i<40;i++) {
+        fireworks.push({
+            x: Math.random()*canvas.width,
+            y: Math.random()*canvas.height/2,
+            dx: (Math.random()-0.5)*6,
+            dy: (Math.random()-0.5)*6,
+            life: 40,
+            color: `hsl(${Math.random()*360},100%,50%)`
+        });
+    }
+}
+
+/* Typing effect */
+function typeText(text) {
+    let i = 0;
+    msg.innerHTML = "";
+    let interval = setInterval(() => {
+        msg.innerHTML += text[i];
+        i++;
+        if (i >= text.length) clearInterval(interval);
+    }, 80);
+}
+
+function celebrate() {
+    let name = document.getElementById("name").value.trim();
+    if (!name) return;
+
+    document.getElementById("sound").play();
+    typeText("🎆 Happy New Year 2026 🎆\n" + name);
+
+    setInterval(boom, 1000);
+}
+</script>
+
+</body>
+</html>
